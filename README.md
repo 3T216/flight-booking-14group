@@ -39,7 +39,7 @@ Chưa có MySQL thì có thể dùng `docker compose up -d`. Muốn xóa sạch 
 | Nhân viên | `/admin/login` | `nhanvien@14group.example` | `nhanvien123` |
 | Quản lý | `/admin/login` | `quanly@14group.example` | `quanly123` |
 
-Đổi hoặc xóa các tài khoản này trước khi đưa lên máy chủ công khai.
+Khi `NODE_ENV=production`, mật khẩu nhân viên và quản lý lấy từ `SEED_STAFF_PASSWORD` và `SEED_MANAGER_PASSWORD` thay cho mật khẩu mẫu ở trên.
 
 ## Chức năng
 
@@ -73,9 +73,19 @@ npm test
 
 Phía máy chủ chạy trên MySQL thật và gồm cả 20 kịch bản TC01–TC20 của báo cáo, cùng các ca nhiều người giữ một ghế và bấm thanh toán nhiều lần cùng lúc.
 
+## Đưa lên Render
+
+`render.yaml` khai báo một dịch vụ web miễn phí phục vụ cả giao diện và API. CSDL dùng TiDB Cloud Starter (tương thích MySQL).
+
+1. Tạo một instance Starter trên [TiDB Cloud](https://tidbcloud.com), vùng Singapore, rồi lấy host, user và mật khẩu ở nút **Connect**.
+2. Trên [Render](https://dashboard.render.com), chọn **New > Blueprint**, trỏ tới repo này và điền `DB_HOST`, `DB_USER`, `DB_PASSWORD`.
+3. Xem mật khẩu nhân viên và quản lý ở mục **Environment** của dịch vụ (`SEED_STAFF_PASSWORD`, `SEED_MANAGER_PASSWORD`).
+
+Bản miễn phí ngủ sau 15 phút không có truy cập; lần mở kế tiếp mất khoảng một phút.
+
 ## Khi vận hành thật
 
 - Đặt `NODE_ENV=production` và `JWT_SECRET` (máy chủ không khởi động nếu thiếu).
-- `npm run build`, rồi cho Nginx phục vụ `frontend/dist` (mọi đường dẫn trả về `index.html`) và chuyển tiếp `/api` tới cổng 3000 qua HTTPS.
+- Chạy `npm run build` trước khi khởi động: khi `NODE_ENV=production`, máy chủ phục vụ luôn `frontend/dist`. Đặt HTTPS phía trước.
 - Thay các lớp trong `gateways/simulated` bằng bản gọi API thật của hãng, cổng thanh toán và email.
 - Thêm giới hạn số lần đăng nhập và tra cứu đơn; bản này chưa có.

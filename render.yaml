@@ -1,0 +1,35 @@
+# Render Blueprint: một dịch vụ web phục vụ cả giao diện và API.
+services:
+  - type: web
+    name: flight-booking-14group
+    runtime: node
+    plan: free
+    region: singapore
+    # --include=dev vì Vite cần cho bước build mà NODE_ENV=production bỏ qua.
+    # db:setup chỉ tạo bảng và nạp dữ liệu mẫu khi CSDL còn trống.
+    buildCommand: npm ci --include=dev && npm run build && npm run db:setup
+    startCommand: npm start -w backend
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: 24.20.0
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: flight_booking
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_STAFF_PASSWORD
+        generateValue: true
+      - key: SEED_MANAGER_PASSWORD
+        generateValue: true

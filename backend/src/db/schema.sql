@@ -1,3 +1,4 @@
+-- Chú thích /*T!...*/ chỉ có tác dụng trên TiDB (id tăng liên tục như MySQL); MySQL bỏ qua.
 -- 12 bảng của đại lý (Hình 4.3)
 CREATE TABLE IF NOT EXISTS airline (
   code CHAR(2) PRIMARY KEY,
@@ -30,7 +31,7 @@ CREATE TABLE IF NOT EXISTS customer_account (
   password_hash VARCHAR(100) NOT NULL,
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at DATETIME NOT NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS staff_account (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -40,7 +41,7 @@ CREATE TABLE IF NOT EXISTS staff_account (
   role ENUM('STAFF','MANAGER') NOT NULL,
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at DATETIME NOT NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS booking (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -63,7 +64,7 @@ CREATE TABLE IF NOT EXISTS booking (
   FOREIGN KEY (customer_id) REFERENCES customer_account(id),
   INDEX idx_booking_customer (customer_id, status),
   INDEX idx_booking_status (status, hold_until)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS booking_segment (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -91,7 +92,7 @@ CREATE TABLE IF NOT EXISTS booking_segment (
   FOREIGN KEY (airline_code) REFERENCES airline(code),
   FOREIGN KEY (from_iata) REFERENCES airport(iata),
   FOREIGN KEY (to_iata) REFERENCES airport(iata)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS passenger (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -109,7 +110,7 @@ CREATE TABLE IF NOT EXISTS passenger (
   need_assistance BOOLEAN NOT NULL DEFAULT FALSE,
   UNIQUE (booking_id, seq),
   FOREIGN KEY (booking_id) REFERENCES booking(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS seat_assignment (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -122,7 +123,7 @@ CREATE TABLE IF NOT EXISTS seat_assignment (
   UNIQUE (segment_id, passenger_id),
   FOREIGN KEY (passenger_id) REFERENCES passenger(id) ON DELETE CASCADE,
   FOREIGN KEY (segment_id) REFERENCES booking_segment(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS payment (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -135,7 +136,7 @@ CREATE TABLE IF NOT EXISTS payment (
   note VARCHAR(255) NULL,
   paid_at DATETIME NOT NULL,
   FOREIGN KEY (booking_id) REFERENCES booking(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS ticket (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -146,7 +147,7 @@ CREATE TABLE IF NOT EXISTS ticket (
   UNIQUE (segment_id, passenger_id),
   FOREIGN KEY (passenger_id) REFERENCES passenger(id) ON DELETE CASCADE,
   FOREIGN KEY (segment_id) REFERENCES booking_segment(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS booking_log (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -160,7 +161,7 @@ CREATE TABLE IF NOT EXISTS booking_log (
   created_at DATETIME NOT NULL,
   FOREIGN KEY (booking_id) REFERENCES booking(id) ON DELETE CASCADE,
   FOREIGN KEY (staff_id) REFERENCES staff_account(id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 -- 5 bảng của hệ thống giả lập (Hình 5.2). Không có khóa ngoại sang bảng của đại lý.
 CREATE TABLE IF NOT EXISTS sim_flight (
@@ -202,7 +203,7 @@ CREATE TABLE IF NOT EXISTS sim_email (
   subject VARCHAR(200) NOT NULL,
   body TEXT NOT NULL,
   sent_at DATETIME NOT NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS sim_switch (
   name VARCHAR(30) PRIMARY KEY,

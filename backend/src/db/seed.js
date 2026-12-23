@@ -105,7 +105,8 @@ export const SAMPLE_ACCOUNTS = Object.freeze({
   manager: { fullName: 'Phạm Minh Quân', email: 'quanly@14group.example', password: 'quanly123', role: 'MANAGER' },
 });
 
-export async function seed(conn, { bcryptRounds }) {
+/** passwords: {staff, manager} thay mật khẩu mẫu của tài khoản quản trị. */
+export async function seed(conn, { bcryptRounds, passwords = {} }) {
   const now = new Date();
   const hash = (password) => bcrypt.hash(password, bcryptRounds);
   const { customer, staff, manager } = SAMPLE_ACCOUNTS;
@@ -119,10 +120,10 @@ export async function seed(conn, { bcryptRounds }) {
     'INSERT INTO customer_account (full_name, email, phone, password_hash, created_at) VALUES (?)',
     [[customer.fullName, customer.email, customer.phone, await hash(customer.password), now]],
   );
-  for (const account of [staff, manager]) {
+  for (const [key, account] of Object.entries({ staff, manager })) {
     await conn.query(
       'INSERT INTO staff_account (full_name, email, password_hash, role, created_at) VALUES (?)',
-      [[account.fullName, account.email, await hash(account.password), account.role, now]],
+      [[account.fullName, account.email, await hash(passwords[key] || account.password), account.role, now]],
     );
   }
   await conn.query(

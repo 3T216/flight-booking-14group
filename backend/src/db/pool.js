@@ -8,7 +8,8 @@ const OPTIONS = {
 };
 
 export const createPool = (dbConfig, extra = {}) =>
-  mysql.createPool({ connectionLimit: 10, ...OPTIONS, ...dbConfig, ...extra });
+  // Tự đóng kết nối rảnh quá 1 phút, trước khi CSDL đám mây ngắt nó.
+  mysql.createPool({ connectionLimit: 10, maxIdle: 9, idleTimeout: 60_000, ...OPTIONS, ...dbConfig, ...extra });
 
 export const createConnection = (dbConfig, extra = {}) =>
   mysql.createConnection({ ...OPTIONS, ...dbConfig, ...extra });

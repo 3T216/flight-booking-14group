@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 const env = process.env;
 const production = env.NODE_ENV === 'production';
 
@@ -13,7 +15,11 @@ export const config = {
     user: env.DB_USER ?? 'root',
     password: env.DB_PASSWORD ?? '',
     database: env.DB_NAME ?? 'flight_booking',
+    // MySQL trên đám mây (như TiDB Cloud) bắt buộc TLS.
+    ssl: env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', verifyIdentity: true } : undefined,
   },
+  /** Khi vận hành, máy chủ phục vụ luôn giao diện đã build; khi phát triển thì Vite làm việc này. */
+  staticDir: production ? fileURLToPath(new URL('../../frontend/dist', import.meta.url)) : undefined,
   jwtSecret: env.JWT_SECRET || 'dev-only-secret-change-me',
   jwtExpiresIn: '8h',
   bcryptRounds: 10,

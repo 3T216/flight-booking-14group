@@ -9,6 +9,7 @@ export default async function setup(project) {
       port: Number(env.TEST_DB_PORT),
       user: env.TEST_DB_USER ?? 'root',
       password: env.TEST_DB_PASSWORD ?? '',
+      ...(env.TEST_DB_SSL === 'true' && { ssl: { minVersion: 'TLSv1.2', verifyIdentity: true } }),
     });
     return undefined;
   }

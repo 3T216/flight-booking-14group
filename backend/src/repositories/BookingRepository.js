@@ -179,13 +179,15 @@ export class BookingRepository {
 
   /** Cập nhật theo id hành khách trong đơn để giữ lại ghế đã chọn khi khách quay lại sửa. */
   async savePassengers(bookingId, passengers, conn) {
+    // VALUES() thay cho bí danh "AS new" để chạy được trên cả MySQL và TiDB.
     for (const p of passengers) {
       await this.db.query(
         `INSERT INTO passenger (booking_id, seq, pax_type, last_name, first_name, gender, dob, nationality,
            passport_no, passport_expiry, infant_of_seq, need_assistance)
-         VALUES (?) AS new ON DUPLICATE KEY UPDATE last_name = new.last_name, first_name = new.first_name,
-           gender = new.gender, dob = new.dob, nationality = new.nationality, passport_no = new.passport_no,
-           passport_expiry = new.passport_expiry, infant_of_seq = new.infant_of_seq, need_assistance = new.need_assistance`,
+         VALUES (?) ON DUPLICATE KEY UPDATE last_name = VALUES(last_name), first_name = VALUES(first_name),
+           gender = VALUES(gender), dob = VALUES(dob), nationality = VALUES(nationality),
+           passport_no = VALUES(passport_no), passport_expiry = VALUES(passport_expiry),
+           infant_of_seq = VALUES(infant_of_seq), need_assistance = VALUES(need_assistance)`,
         [[bookingId, p.seq, p.paxType, p.lastName, p.firstName, p.gender, p.dob, p.nationality, p.passportNo,
           p.passportExpiry, p.infantOfSeq, p.needAssistance]],
         conn,

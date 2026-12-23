@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import express from 'express';
 import { adminController } from './controllers/AdminController.js';
 import { authController } from './controllers/AuthController.js';
@@ -63,8 +64,16 @@ export function createApp(container) {
   }
 
   app.use('/api', api, notFoundHandler);
+  if (container.config.staticDir) serveFrontend(app, container.config.staticDir);
   app.use(errorHandler);
   return app;
+}
+
+/** Phục vụ frontend/dist; mọi đường dẫn khác trả về index.html để React Router xử lý. */
+function serveFrontend(app, dir) {
+  app.use('/assets', express.static(join(dir, 'assets'), { immutable: true, maxAge: '1y' }), notFoundHandler);
+  app.use(express.static(dir));
+  app.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: dir }));
 }
 
 function adminRoutes(container) {
